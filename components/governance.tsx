@@ -36,8 +36,10 @@ function PolicyDialog({ onClose, onCreate }: { onClose: () => void; onCreate: (b
   </div>;
 }
 
-export function PoliciesView({ policies, mutate }: { policies: PolicyItem[]; mutate: Mutate }) {
+export function PoliciesView({ policies, search, mutate }: { policies: PolicyItem[]; search: string; mutate: Mutate }) {
   const [dialogOpen, setDialogOpen] = useState(false);
+  const query = search.trim().toLowerCase();
+  const filteredPolicies = policies.filter((policy) => !query || `${policy.policyId} ${policy.title} ${policy.version} ${policy.owner} ${policy.status}`.toLowerCase().includes(query));
   const totalAudience = policies.reduce((sum, item) => sum + item.audienceCount, 0);
   const totalAcknowledged = policies.reduce((sum, item) => sum + item.acknowledgedCount, 0);
   const percent = totalAudience ? Math.round((totalAcknowledged / totalAudience) * 100) : 0;
@@ -49,8 +51,8 @@ export function PoliciesView({ policies, mutate }: { policies: PolicyItem[]; mut
       <div className="card policy-summary"><span className="policy-summary-icon amber-icon"><Icon name="clock" size={16} /></span><div><span className="summary-label">Review flagged</span><strong>{policies.filter((item) => item.status === "Review").length}</strong></div><span className="stat-hint">Mock review status</span></div>
     </div>
     <div className="card view-card">
-      <ViewToolbar title="Policy register" count={policies.length}><button className="filter-button"><Icon name="filter" size={13} /> All policies</button></ViewToolbar>
-      {policies.length ? <div className="policy-table-list">{policies.map((policy) => {
+      <ViewToolbar title="Policy register" count={filteredPolicies.length}><button className="filter-button"><Icon name="filter" size={13} /> All policies</button></ViewToolbar>
+      {filteredPolicies.length ? <div className="policy-table-list">{filteredPolicies.map((policy) => {
         const pct = policy.audienceCount ? Math.round((policy.acknowledgedCount / policy.audienceCount) * 100) : 0;
         const acknowledged = Boolean(policy.demoAcknowledged);
         return <div className="policy-register-row" key={policy.policyId}>
@@ -61,7 +63,7 @@ export function PoliciesView({ policies, mutate }: { policies: PolicyItem[]; mut
           <div className="policy-date">Reviewed {formatDate(policy.reviewedAt, { month: "short", day: "numeric", year: "numeric" })}</div>
           <button className={`button ${acknowledged ? "button-secondary" : "button-primary"} acknowledge-button`} onClick={() => void mutate("policies", "PATCH", { acknowledged: !acknowledged }, policy.policyId)} type="button">{acknowledged ? "Undo demo ack" : "Acknowledge"}</button>
         </div>;
-      })}</div> : <EmptyState icon="file" title="No policies registered" detail="Add a fictional policy record to track acknowledgment status." />}
+      })}</div> : <EmptyState icon="file" title={query ? "No matching policies" : "No policies registered"} detail={query ? "Try a different search term." : "Add a fictional policy record to track acknowledgment status."} />}
     </div>
     <div className="callout"><Icon name="users" size={14} /><p><strong>Demo acknowledgment tracking.</strong> The counter is illustrative and represents a local demo audience; acknowledgments are not sent to employees or recorded as real attestations.</p></div>
     {dialogOpen && <PolicyDialog onClose={() => setDialogOpen(false)} onCreate={(body) => mutate("policies", "POST", body)} />}

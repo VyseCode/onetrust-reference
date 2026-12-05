@@ -1,3 +1,4 @@
+import { loadEnvConfig } from "@next/env";
 import { connectToDatabase } from "../lib/db";
 import { ProcessingActivity } from "../lib/models/activity";
 import { Assessment } from "../lib/models/assessment";
@@ -51,10 +52,10 @@ const assessments = [
 ];
 
 const policies = [
-  { policyId: "POL-001", title: "Privacy & Data Handling", version: "3.2", owner: "Privacy Office", audienceCount: 64, acknowledgedCount: 59, status: "Active", reviewedAt: ago(32) },
-  { policyId: "POL-002", title: "Records Retention Standard", version: "2.4", owner: "Legal Operations", audienceCount: 42, acknowledgedCount: 40, status: "Active", reviewedAt: ago(64) },
-  { policyId: "POL-003", title: "Cookie & Consent Guidance", version: "1.8", owner: "Digital Experience", audienceCount: 36, acknowledgedCount: 28, status: "Review", reviewedAt: ago(91) },
-  { policyId: "POL-004", title: "Privacy Request Playbook", version: "2.1", owner: "Privacy Office", audienceCount: 18, acknowledgedCount: 17, status: "Active", reviewedAt: ago(21) },
+  { policyId: "POL-001", title: "Privacy & Data Handling", version: "3.2", owner: "Privacy Office", audienceCount: 64, acknowledgedCount: 59, demoAcknowledged: false, status: "Active", reviewedAt: ago(32) },
+  { policyId: "POL-002", title: "Records Retention Standard", version: "2.4", owner: "Legal Operations", audienceCount: 42, acknowledgedCount: 40, demoAcknowledged: false, status: "Active", reviewedAt: ago(64) },
+  { policyId: "POL-003", title: "Cookie & Consent Guidance", version: "1.8", owner: "Digital Experience", audienceCount: 36, acknowledgedCount: 28, demoAcknowledged: false, status: "Review", reviewedAt: ago(91) },
+  { policyId: "POL-004", title: "Privacy Request Playbook", version: "2.1", owner: "Privacy Office", audienceCount: 18, acknowledgedCount: 17, demoAcknowledged: false, status: "Active", reviewedAt: ago(21) },
 ];
 
 const initialConsent = {
@@ -87,6 +88,7 @@ const seedAudit = [
 ];
 
 async function seed() {
+  loadEnvConfig(process.cwd());
   await connectToDatabase();
   await SystemRecord.bulkWrite(systems.map((item) => ({
     updateOne: { filter: { key: item.key }, update: { $setOnInsert: item }, upsert: true },

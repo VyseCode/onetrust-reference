@@ -32,30 +32,36 @@ function AddCategoryDialog({ onClose, onAdd }: { onClose: () => void; onAdd: (na
   </div>;
 }
 
-function ConsentHistory({ events }: { events: ConsentEventItem[] }) {
+function ConsentHistory({ events, search }: { events: ConsentEventItem[]; search: string }) {
+  const query = search.trim().toLowerCase();
+  const filtered = events.filter((event) => !query || `${event.eventId} ${event.action} ${event.categories.join(" ")} ${event.visitorLabel}`.toLowerCase().includes(query));
   return <div className="card history-card">
     <div className="card-heading"><div className="card-heading-copy"><h2 className="section-title">Consent history</h2><p className="section-subtitle">Synthetic preference events recorded locally</p></div><button className="filter-button"><Icon name="filter" size={13} /> Recent</button></div>
-    {events.length ? <div className="consent-history-list">{events.map((event) => <div className="consent-history-row" key={event.eventId}>
+    {filtered.length ? <div className="consent-history-list">{filtered.map((event) => <div className="consent-history-row" key={event.eventId}>
       <span className={`history-action-icon ${event.action === "All accepted" ? "history-positive" : event.action === "Optional declined" ? "history-neutral" : ""}`}><Icon name={event.action === "Optional declined" ? "close" : "check"} size={14} /></span>
       <div className="history-main"><div className="history-title">{event.action}<span className="history-code">{event.eventId}</span></div><div className="history-meta">{event.visitorLabel} · {event.source}</div><div className="history-categories">{event.categories.join(" · ") || "No optional categories selected"}</div></div>
       <time className="history-date">{formatDate(event.occurredAt, { month: "short", day: "numeric", year: "numeric" })}</time>
-    </div>)}</div> : <EmptyState icon="clock" title="No history yet" detail="Saved synthetic preferences will appear here." />}
+    </div>)}</div> : <EmptyState icon="clock" title={query ? "No matching consent events" : "No history yet"} detail={query ? "Try a different search term." : "Saved synthetic preferences will appear here."} />}
   </div>;
 }
 
 export function ConsentView({
   config,
   events,
+  search,
   mutate,
 }: {
   config: ConsentConfig | null;
   events: ConsentEventItem[];
+  search: string;
   mutate: Mutate;
 }) {
   const [editedCategories, setEditedCategories] = useState<ConsentCategory[] | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [saved, setSaved] = useState(false);
   const categories = editedCategories ?? config?.categories ?? [];
+  const query = search.trim().toLowerCase();
+  const visibleCategories = categories.filter((category) => !query || `${category.name} ${category.description}`.toLowerCase().includes(query));
 
   async function saveChoice(action: "Preferences saved" | "All accepted" | "Optional declined", chosen = categories) {
     const selected = chosen.filter((category) => category.required || category.enabled).map((category) => category.name);
@@ -84,11 +90,11 @@ export function ConsentView({
     <div className="consent-top-grid">
       <div className="card consent-config-card">
         <div className="card-heading"><div className="card-heading-copy"><h2 className="section-title">Preference categories</h2><p className="section-subtitle">Choose which fictional optional categories are enabled</p></div><span className="pill pill-green"><i className="pill-dot" />Mock configuration</span></div>
-        <div className="consent-category-list">{categories.map((category) => <div className="consent-row" key={category.id}>
+        <div className="consent-category-list">{visibleCategories.length ? visibleCategories.map((category) => <div className="consent-row" key={category.id}>
           <div className={`consent-category-icon ${category.required ? "required" : ""}`}><Icon name={category.required ? "lock" : "cookie"} size={15} /></div>
           <div className="consent-copy"><div className="consent-name">{category.name} {category.required && <span className="required-label">Always active</span>}</div><div className="consent-description">{category.description}</div></div>
           <button aria-pressed={category.required || category.enabled} aria-label={`${category.name}: ${category.required ? "always active" : category.enabled ? "enabled" : "disabled"}`} className={`toggle ${category.required || category.enabled ? "on" : ""}`} disabled={category.required} onClick={() => setEditedCategories(categories.map((item) => item.id === category.id ? { ...item, enabled: !item.enabled } : item))} type="button"><span className="toggle-knob" /></button>
-        </div>)}</div>
+        </div>) : <div className="consent-search-empty">No matching categories. Try a different search.</div>}</div>
         <div className="consent-config-footer"><span><Icon name="refresh" size={13} /> Preference changes are stored only in local MongoDB</span><button className="button button-secondary" onClick={() => void saveChoice("Preferences saved")} type="button">Save choices</button></div>
       </div>
       <div className="card consent-preview-card">
@@ -98,7 +104,7 @@ export function ConsentView({
       </div>
     </div>
     {saved && <div className="saved-inline" role="status"><Icon name="check" size={13} /> Preference choice recorded in the demo history.</div>}
-    <ConsentHistory events={events} />
+    <ConsentHistory events={events} search={search} />
     <div className="callout"><Icon name="lock" size={14} /><p><strong>Mock consent only.</strong> Choices are fictional records in this app; this module does not set cookies, collect visitor data, or connect to a consent management service.</p></div>
     {dialogOpen && <AddCategoryDialog onClose={() => setDialogOpen(false)} onAdd={addCategory} />}
   </>;

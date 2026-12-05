@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Icon, type IconName } from "./icons";
 
 export type ViewKey =
@@ -56,6 +56,18 @@ export function Workspace({
   onSearch: (value: string) => void;
   children: ReactNode;
 }) {
+  const searchInput = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const handleShortcut = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        searchInput.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
+  }, []);
+
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -97,7 +109,7 @@ export function Workspace({
         <header className="topbar">
           <div className="breadcrumbs"><span>Northstar Labs</span><Icon name="chevron" size={12} /><strong>{titles[active]}</strong></div>
           <div className="top-actions">
-            <label className="search-box"><Icon name="search" size={15} /><input aria-label="Search this view" onChange={(event) => onSearch(event.target.value)} placeholder="Search anything..." value={search} /><kbd>⌘ K</kbd></label>
+            <label className="search-box"><Icon name="search" size={15} /><input aria-label="Search this view" onChange={(event) => onSearch(event.target.value)} placeholder="Search anything..." ref={searchInput} value={search} /><kbd>Ctrl K</kbd></label>
             <button className="top-icon" aria-label="Notifications (demo)" type="button"><Icon name="bell" size={17} /><span className="notification-dot" /></button>
             <div className="user-avatar top-user">AR</div>
           </div>

@@ -89,7 +89,7 @@ export async function updateSystem(key: string, input: SystemInput) {
   await connectToDatabase();
   const data = { ...input };
   delete data.key;
-  const result = await SystemRecord.findOneAndUpdate({ key }, { $set: data }, { new: true, runValidators: true });
+  const result = await SystemRecord.findOneAndUpdate({ key }, { $set: data }, { returnDocument: "after", runValidators: true });
   if (!result) throw new ServiceError("System not found.", 404);
   await logEvent("Updated data system", "System", result.name, "Updated inventory details.");
   return result;
@@ -114,7 +114,7 @@ export async function updateActivity(key: string, input: ActivityInput) {
   await connectToDatabase();
   const data = { ...input };
   delete data.key;
-  const result = await ProcessingActivity.findOneAndUpdate({ key }, { $set: data }, { new: true, runValidators: true });
+  const result = await ProcessingActivity.findOneAndUpdate({ key }, { $set: data }, { returnDocument: "after", runValidators: true });
   if (!result) throw new ServiceError("Processing activity not found.", 404);
   await logEvent("Updated processing activity", "Activity", result.name, "Updated illustrative processing details.");
   return result;
@@ -148,7 +148,7 @@ export async function updateRequest(requestId: string, input: RequestUpdate) {
   const result = await PrivacyRequest.findOneAndUpdate(
     { requestId },
     { $set: input },
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   );
   if (!result) throw new ServiceError("Privacy request not found.", 404);
   await logEvent("Updated privacy request", "Request", requestId, `Status changed to ${input.status}.`);
@@ -179,7 +179,7 @@ export async function updateAssessment(
   const result = await Assessment.findOneAndUpdate(
     { assessmentId },
     { $set: input },
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   );
   if (!result) throw new ServiceError("Assessment not found.", 404);
   await logEvent("Updated assessment", "Assessment", assessmentId, `Status is now ${input.status}.`);
@@ -200,7 +200,7 @@ export async function updateConsentConfig(input: ConsentConfigInput) {
   const result = await ConsentConfig.findOneAndUpdate(
     { key: "primary" },
     { $set: { categories: input.categories } },
-    { new: true, upsert: true, runValidators: true },
+    { returnDocument: "after", upsert: true, runValidators: true },
   );
   await logEvent("Updated consent center", "Consent", "Consent categories", "Updated mock consent category configuration.");
   return result;
@@ -245,13 +245,16 @@ export async function setPolicyAcknowledged(policyId: string, acknowledged: bool
   if (!policy) throw new ServiceError("Policy not found.", 404);
   const isAcknowledged = Boolean(policy.demoAcknowledged);
   if (isAcknowledged !== acknowledged) {
+    const filter = isAcknowledged
+      ? { policyId, demoAcknowledged: true }
+      : { policyId, $or: [{ demoAcknowledged: false }, { demoAcknowledged: { $exists: false } }] };
     const updated = await Policy.findOneAndUpdate(
-      { policyId, demoAcknowledged: isAcknowledged },
+      filter,
       {
         $set: { demoAcknowledged: acknowledged },
         $inc: { acknowledgedCount: acknowledged ? 1 : -1 },
       },
-      { new: true, runValidators: true },
+      { returnDocument: "after", runValidators: true },
     );
     if (!updated) throw new ServiceError("Policy changed concurrently. Refresh and retry.", 409);
   }

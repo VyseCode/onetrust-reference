@@ -406,3 +406,4 @@ td { border-top: 1px solid #eff2f0; color: #45524e; font-size: 10px; padding: 12
   .consent-config-footer { align-items: flex-start; flex-direction: column; gap: 9px; }
   .request-modal { max-height: calc(100vh - 28px); overflow-y: auto; }
 }
+.consent-search-empty { color: #8d9993; font-size: 9px; padding: 22px 4px; }

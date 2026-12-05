@@ -78,7 +78,7 @@ export default function AppClient() {
     <Workspace active={active} requestCount={openRequests} search={search} onNavigate={setActive} onSearch={setSearch}>
       {error && <div className="error-banner" role="alert"><div><strong>Workspace notice</strong><br />{error}</div><button className="button button-secondary" onClick={() => void refresh()} type="button"><Icon name="refresh" size={13} /> Retry</button></div>}
       {loading ? <LoadingState /> : active === "overview" ? (
-        <Dashboard data={data} onNavigate={setActive} />
+        <Dashboard data={data} onNavigate={setActive} search={search} />
       ) : active === "inventory" || active === "activities" ? (
         <InventoryView
           mode={active === "inventory" ? "systems" : "activities"}
@@ -96,8 +96,8 @@ export default function AppClient() {
         />
       ) : active === "requests" ? <RequestsView requests={data.requests} search={search} mutate={mutate} />
         : active === "assessments" ? <AssessmentsView assessments={data.assessments} search={search} mutate={mutate} />
-          : active === "consent" ? <ConsentView config={data.consent.config} events={data.consent.events} mutate={mutate} />
-            : active === "policies" ? <PoliciesView policies={data.policies} mutate={mutate} />
+          : active === "consent" ? <ConsentView config={data.consent.config} events={data.consent.events} search={search} mutate={mutate} />
+            : active === "policies" ? <PoliciesView policies={data.policies} search={search} mutate={mutate} />
               : <AuditView events={data.audit} search={search} />}
       {toast && <div className="toast" role="status">{toast}</div>}
     </Workspace>

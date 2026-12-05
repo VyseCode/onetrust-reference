@@ -30,11 +30,16 @@ function Metric({
 export function Dashboard({
   data,
   onNavigate,
+  search = "",
 }: {
   data: WorkspaceData;
   onNavigate: (view: ViewKey) => void;
+  search?: string;
 }) {
   const metrics = data.overview?.metrics;
+  const query = search.trim().toLowerCase();
+  const visibleRequests = data.requests.filter((item) => !query || `${item.requestId} ${item.type} ${item.subjectLabel}`.toLowerCase().includes(query));
+  const visibleSystems = data.systems.filter((item) => !query || JSON.stringify(item).toLowerCase().includes(query));
   const month = (offset: number) => {
     const date = new Date();
     date.setDate(1);
@@ -73,19 +78,19 @@ export function Dashboard({
         </div>
         <div className="card queue-card">
           <div className="card-heading"><div className="card-heading-copy"><h2 className="section-title">Needs your attention</h2><p className="section-subtitle">Work moving through the program</p></div><button className="button button-quiet" onClick={() => onNavigate("requests")} type="button">View all <Icon name="arrow" size={13} /></button></div>
-          {data.requests.length ? <div className="queue-list">{data.requests.slice(0, 4).map((request) => (
+          {visibleRequests.length ? <div className="queue-list">{visibleRequests.slice(0, 4).map((request) => (
             <button className="queue-item queue-button" key={request.requestId} onClick={() => onNavigate("requests")} type="button">
               <div className="queue-mark"><Icon name="inbox" size={14} /></div>
               <div className="queue-copy"><div className="queue-name">{request.requestId}</div><div className="queue-detail">{request.type} request · {request.subjectLabel}</div></div>
               <div className="queue-time">Due {formatDate(request.dueAt, { month: "short", day: "numeric" })}</div>
             </button>
-          ))}</div> : <EmptyState icon="inbox" title="No open requests" detail="New fictional requests will appear here." />}
+          ))}</div> : <EmptyState icon="inbox" title={query ? "No matching requests" : "No open requests"} detail={query ? "Try a different search term." : "New fictional requests will appear here."} />}
         </div>
       </div>
       <div className="lower-grid">
         <div className="card">
           <div className="card-heading"><div className="card-heading-copy"><h2 className="section-title">Data inventory</h2><p className="section-subtitle">Systems and data categories in scope</p></div><button className="button button-quiet" onClick={() => onNavigate("inventory")} type="button">View inventory <Icon name="arrow" size={13} /></button></div>
-          {data.systems.length ? <div className="table-wrap"><table><thead><tr><th>System</th><th>Business unit</th><th>Data categories</th><th>Risk</th></tr></thead><tbody>{data.systems.slice(0, 5).map((system) => <tr key={system.key}><td><div className="system-cell"><span className="system-logo">{system.name.slice(0, 1)}</span><strong>{system.name}</strong></div></td><td>{system.businessUnit}</td><td>{system.dataCategories.slice(0, 2).join(", ")}</td><td><StatusPill value={system.risk} /></td></tr>)}</tbody></table></div> : <EmptyState icon="layers" title="No systems yet" detail="Add an illustrative system to start your inventory." />}
+          {visibleSystems.length ? <div className="table-wrap"><table><thead><tr><th>System</th><th>Business unit</th><th>Data categories</th><th>Risk</th></tr></thead><tbody>{visibleSystems.slice(0, 5).map((system) => <tr key={system.key}><td><div className="system-cell"><span className="system-logo">{system.name.slice(0, 1)}</span><strong>{system.name}</strong></div></td><td>{system.businessUnit}</td><td>{system.dataCategories.slice(0, 2).join(", ")}</td><td><StatusPill value={system.risk} /></td></tr>)}</tbody></table></div> : <EmptyState icon="layers" title={query ? "No matching systems" : "No systems yet"} detail={query ? "Try a different search term." : "Add an illustrative system to start your inventory."} />}
         </div>
         <div className="card risk-card">
           <div className="card-heading"><div className="card-heading-copy"><h2 className="section-title">Program snapshot</h2><p className="section-subtitle">A few signals from your workspace</p></div><span className="metric-icon"><Icon name="spark" size={15} /></span></div>
