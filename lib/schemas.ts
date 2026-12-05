@@ -26,6 +26,7 @@ export const activityInput = z.object({
   legalBasis: shortText,
   retention: shortText,
   transfer: shortText,
+  risk: z.enum(["Low", "Moderate", "High"]).default("Moderate"),
   status: z.enum(["Active", "Review"]).default("Active"),
 });
 

@@ -10,6 +10,7 @@ const activitySchema = new Schema({
   legalBasis: { type: String, required: true },
   retention: { type: String, required: true },
   transfer: { type: String, required: true },
+  risk: { type: String, enum: ["Low", "Moderate", "High"], default: "Moderate" },
   status: { type: String, enum: ["Active", "Review"], default: "Active" },
 }, { timestamps: true });
 

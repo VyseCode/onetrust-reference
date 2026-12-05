@@ -78,7 +78,8 @@ export async function listSystems() {
 export async function createSystem(input: SystemInput) {
   await connectToDatabase();
   const key = input.key ?? freshId("sys").toLowerCase();
-  const { key: _ignored, ...data } = input;
+  const data = { ...input };
+  delete data.key;
   const result = await SystemRecord.create({ ...data, key });
   await logEvent("Added data system", "System", result.name, `Added to the ${result.businessUnit} inventory.`);
   return result;
@@ -86,7 +87,8 @@ export async function createSystem(input: SystemInput) {
 
 export async function updateSystem(key: string, input: SystemInput) {
   await connectToDatabase();
-  const { key: _ignored, ...data } = input;
+  const data = { ...input };
+  delete data.key;
   const result = await SystemRecord.findOneAndUpdate({ key }, { $set: data }, { new: true, runValidators: true });
   if (!result) throw new ServiceError("System not found.", 404);
   await logEvent("Updated data system", "System", result.name, "Updated inventory details.");
@@ -101,7 +103,8 @@ export async function listActivities() {
 export async function createActivity(input: ActivityInput) {
   await connectToDatabase();
   const key = input.key ?? freshId("act").toLowerCase();
-  const { key: _ignored, ...data } = input;
+  const data = { ...input };
+  delete data.key;
   const result = await ProcessingActivity.create({ ...data, key });
   await logEvent("Added processing activity", "Activity", result.name, `Recorded purpose and basis: ${result.legalBasis}.`);
   return result;
@@ -109,7 +112,8 @@ export async function createActivity(input: ActivityInput) {
 
 export async function updateActivity(key: string, input: ActivityInput) {
   await connectToDatabase();
-  const { key: _ignored, ...data } = input;
+  const data = { ...input };
+  delete data.key;
   const result = await ProcessingActivity.findOneAndUpdate({ key }, { $set: data }, { new: true, runValidators: true });
   if (!result) throw new ServiceError("Processing activity not found.", 404);
   await logEvent("Updated processing activity", "Activity", result.name, "Updated illustrative processing details.");
