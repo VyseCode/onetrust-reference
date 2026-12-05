@@ -1,10 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { AssessmentsView } from "./assessments";
+import { ConsentView } from "./consent";
 import { Dashboard } from "./dashboard";
+import { AuditView, PoliciesView } from "./governance";
 import { InventoryView } from "./inventory";
 import { Icon } from "./icons";
-import { EmptyState, LoadingState, PageHeader } from "./ui";
+import { RequestsView } from "./requests";
+import { LoadingState } from "./ui";
 import { Workspace, type ViewKey } from "./workspace";
 import { emptyWorkspace, type WorkspaceData } from "@/lib/types";
 
@@ -19,14 +23,6 @@ async function api<T>(resource: string, method = "GET", body?: unknown, key?: st
   if (!response.ok) throw new Error(result.error ?? `Request failed (${response.status}).`);
   return result;
 }
-
-const sectionCopy: Record<Exclude<ViewKey, "overview" | "inventory" | "activities">, { eyebrow: string; title: string; description: string }> = {
-  requests: { eyebrow: "Privacy operations · Intake", title: "Privacy requests", description: "Track simulated access, deletion, export, and correction requests." },
-  assessments: { eyebrow: "Privacy operations · Reviews", title: "Assessments", description: "Create and track illustrative privacy impact and vendor reviews." },
-  consent: { eyebrow: "Privacy operations · Preferences", title: "Consent center", description: "Configure mock preference categories and view synthetic history." },
-  policies: { eyebrow: "Governance · Policy register", title: "Policies", description: "Track fictional policy versions and acknowledgment progress." },
-  audit: { eyebrow: "Governance · Activity log", title: "Audit history", description: "Review illustrative events recorded in this local workspace." },
-};
 
 export default function AppClient() {
   const [active, setActive] = useState<ViewKey>("overview");
@@ -98,12 +94,11 @@ export default function AppClient() {
             if (!ok) throw new Error("Unable to save processing activity.");
           }}
         />
-      ) : (
-        <section>
-          <PageHeader eyebrow={sectionCopy[active].eyebrow} title={sectionCopy[active].title} description={sectionCopy[active].description} />
-          <div className="card"><EmptyState icon="shield" title="Workflow tools next" detail="These views are being wired to the local demo services." /></div>
-        </section>
-      )}
+      ) : active === "requests" ? <RequestsView requests={data.requests} search={search} mutate={mutate} />
+        : active === "assessments" ? <AssessmentsView assessments={data.assessments} search={search} mutate={mutate} />
+          : active === "consent" ? <ConsentView config={data.consent.config} events={data.consent.events} mutate={mutate} />
+            : active === "policies" ? <PoliciesView policies={data.policies} mutate={mutate} />
+              : <AuditView events={data.audit} search={search} />}
       {toast && <div className="toast" role="status">{toast}</div>}
     </Workspace>
   );
