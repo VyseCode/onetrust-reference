@@ -7,6 +7,7 @@ const policySchema = new Schema({
   owner: { type: String, required: true },
   audienceCount: { type: Number, min: 1, default: 60 },
   acknowledgedCount: { type: Number, min: 0, default: 0 },
+  demoAcknowledged: { type: Boolean, default: false },
   status: { type: String, enum: ["Active", "Review"], default: "Active" },
   reviewedAt: { type: Date, required: true },
 }, { timestamps: true });

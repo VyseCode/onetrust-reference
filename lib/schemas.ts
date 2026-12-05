@@ -49,6 +49,14 @@ export const assessmentInput = z.object({
   description: z.string().trim().max(300).default(""),
 });
 
+export const assessmentUpdate = z.object({
+  name: shortText,
+  owner: shortText,
+  status: z.enum(["Draft", "In review", "Approved"]),
+  risk: z.enum(["Low", "Moderate", "High"]),
+  description: z.string().trim().max(300),
+});
+
 export const consentConfigInput = z.object({
   categories: z.array(z.object({
     id: z.string().trim().min(2).max(40),
